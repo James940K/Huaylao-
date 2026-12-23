@@ -125,7 +125,15 @@ pre.ptx{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5
     <textarea id="wtx" spellcheck="false" aria-label="ຂໍ້ຄວາມໂພຍ" style="min-height:120px" placeholder="ວາງຂໍ້ຄວາມໂພຍທີ່ຄັດລອກມາ (ໃບໃຫຍ່ ໃບນ້ອຍ ແຖວລະເລກ ເຊັ່ນ 25=5000) ຫຼາຍໃບ ໃຫ້ແຍກດ້ວຍແຖວ --- ຫຼື ເວັ້ນແຖວວ່າງ 2 ແຖວ"></textarea>
     <div class="tools"><button class="btn ghost" type="button" id="wtxc">ລ້າງຂໍ້ຄວາມ</button></div>
     <div id="wtr" style="display:grid;gap:10px"></div>
-    <div id="wimgbox" hidden style="display:grid;gap:10px">
+    <div id="wimgbox" style="display:grid;gap:10px">
+      <details id="wcfg" hidden><summary>ຕັ້ງຄ່າ Supabase</summary>
+        <div style="display:grid;gap:8px">
+          <label>Project URL<input id="wsurl" type="text" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label>Publishable key<input id="wskey" type="text" placeholder="sb_publishable_..." autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <button class="btn ghost" type="button" id="wtest">ທົດສອບການເຊື່ອມຕໍ່</button>
+        </div></details>
+      <div class="note" id="wcon" aria-live="polite" hidden></div>
+      <label id="wpassbox" hidden>ລະຫັດອ່ານຮູບ<input id="wpass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label>
       <div class="seg" role="group" aria-label="ໂໝດອ່ານ"><button type="button" data-rm="fast" aria-pressed="true">⚡ ໄວ</button><button type="button" data-rm="acc" aria-pressed="false">ແມ່ນຍຳສູງ (ຊ້າກວ່າ)</button></div>
       <div class="tools">
         <label class="btn file" style="color:var(--accink)">ແນບຮູບບິນ (ຫຼາຍໃບ)<input id="wfi" type="file" accept="image/*" multiple></label>
@@ -144,6 +152,10 @@ pre.ptx{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5
 </div>
 
 <script>
+/* ===== ตั้งค่า Supabase (ใส่ 2 ค่านี้) ===== */
+let SUPABASE_URL="https://oeytqzqfvnvvoxrvkvbv.supabase.co";   // เช่น https://abcdefgh.supabase.co
+let SUPABASE_KEY="sb_publishable_7Iins9usW8NbOUW5LMXzdw_Js4LjSQO";   // Publishable key (sb_publishable_...) ห้ามใส่ secret key หรือคีย์ sk-ant-
+/* ========================================= */
 const KEY="jh-check-v2",UNIT="k|ພັນ|ໝື່ນ|ຫມື່ນ|ແສນ|ລ້ານ";
 const MUL={k:1e3,"ພັນ":1e3,"ໝື່ນ":1e4,"ຫມື່ນ":1e4,"ແສນ":1e5,"ລ້ານ":1e6};
 let set={unit:"1"},RM="fast",TIERS=null,sampleFn=null;
@@ -195,7 +207,7 @@ function parseLine(raw){
 }
 
 /* ---------- photo slips -> text. Claude only transcribes (twice, independently); code decides. ---------- */
-const ERR={not_granted:"ຍັງບໍ່ໄດ້ອະນຸຍາດໃຫ້ໃຊ້ Claude ອ່ານຮູບ",rate_limited:"ໃຊ້ຫຼາຍເກີນໄປ ລໍຖ້າສັກຄູ່ແລ້ວລອງໃໝ່",image_rejected:"ໄຟລ໌ຮູບນີ້ໃຊ້ບໍ່ໄດ້ ລອງຮູບອື່ນ",refused:"ອ່ານຮູບນີ້ບໍ່ໄດ້ ລອງຮູບອື່ນ",session_expired:"ຕ້ອງເຂົ້າສູ່ລະບົບໃໝ່",invalid_json:"ອ່ານຮູບໄດ້ບໍ່ເປັນລະບຽບ ລອງໃໝ່ອີກຄັ້ງ",upstream_error:"ການເຊື່ອມຕໍ່ມີບັນຫາ ລອງໃໝ່ອີກຄັ້ງ"};
+const ERR={no_setup:"ໃສ່ Project URL ແລະ Publishable key ໃນ ຕັ້ງຄ່າ Supabase ກ່ອນ",no_network:"ເຊື່ອມຕໍ່ Supabase ບໍ່ໄດ້ ກວດ Project URL, ອິນເຕີເນັດ ແລະ ວ່າ Deploy ຟັງຊັນແລ້ວ",not_found:"ບໍ່ພົບຟັງຊັນ read-slip ຕ້ອງ Deploy ໂດຍໃຊ້ຊື່ນີ້ ແລະ ກວດ Project URL",jwt_on:"Supabase ປະຕິເສດ: ໃຫ້ປິດ Verify JWT ຂອງຟັງຊັນ read-slip",no_ai_key:"ຍັງບໍ່ໄດ້ໃສ່ GEMINI_API_KEY ໃນ Secrets",bad_ai_key:"GEMINI_API_KEY ບໍ່ຖືກຕ້ອງ",bad_model:"ບໍ່ພົບລຸ້ນ AI ກວດ GEMINI_MODEL",no_pass:"ຍັງບໍ່ໄດ້ໃສ່ APP_PASSCODE ໃນ Secrets",bad_pass:"ລະຫັດອ່ານຮູບບໍ່ຖືກ ໃສ່ໃໝ່ ແລ້ວກົດ ອ່ານໃໝ່",not_granted:"ຍັງບໍ່ໄດ້ອະນຸຍາດໃຫ້ໃຊ້ Claude ອ່ານຮູບ",rate_limited:"ໃຊ້ຫຼາຍເກີນໄປ ລໍຖ້າສັກຄູ່ແລ້ວລອງໃໝ່",image_rejected:"ໄຟລ໌ຮູບນີ້ໃຊ້ບໍ່ໄດ້ ລອງຮູບອື່ນ",refused:"ອ່ານຮູບນີ້ບໍ່ໄດ້ ລອງຮູບອື່ນ",session_expired:"ຕ້ອງເຂົ້າສູ່ລະບົບໃໝ່",invalid_json:"ອ່ານຮູບໄດ້ບໍ່ເປັນລະບຽບ ລອງໃໝ່ອີກຄັ້ງ",upstream_error:"ການເຊື່ອມຕໍ່ມີບັນຫາ ລອງໃໝ່ອີກຄັ້ງ"};
 const PROMPT_BASE=`You are transcribing a photo of a handwritten Lao lottery bet slip. Each row has a 2- or 3-digit bet number, then a dash, then the stake written in THOUSANDS of kip (5 means 5,000 kip, 10 means 10,000, 100 means 100,000). Sometimes the stake is written on only the first row of a group, and a long vertical line or bracket links the rows below it: the bracket means EVERY linked row has that same stake (the stake may also be repeated at the bottom of the bracket). A horizontal line near the bottom is usually followed by the written total, in thousands. A date may be written at the top.
 Reply with ONLY one JSON object, no other text:
 {"date": string or null, "rows": [{"n": "13", "a": 3, "unclear": false, "side": "top" | "bottom" | "both" | null}], "total": number or null, "both": true or false}
@@ -205,6 +217,7 @@ Rules:
 - If any digit of n, the stake, or which rows a bracket covers is not clearly legible, set "unclear": true for that row, and a to null if the stake is unknown. Never guess.
 - total is the number written under the horizontal line, exactly as written, or null if there is none. Do not compute it yourself and do not correct anything.
 - Do not invent or skip rows. Ignore names and doodles.
+- side: a single letter ບ means top and a single letter ລ means bottom, exactly like ບົນ and ລ່າງ. If none of these words or letters is written, side is null.
 - side: the Lao words ບົນ (top), ລ່າງ (bottom), and ບົນລ່າງ or the short form ບລ (both top and bottom) may be written as headings, beside rows, or anywhere on the slip. side is "top" for rows under or beside ບົນ, "bottom" for rows under or beside ລ່າງ, "both" for rows under or beside ບົນລ່າງ or ບລ, otherwise null.
 - both: set true if ບົນລ່າງ or ບລ is written ANYWHERE on the slip. Then every row that has no explicit ບົນ-only or ລ່າງ-only heading of its own is side "both".`;
 const PROMPT_A=PROMPT_BASE+"\nList the rows from the TOP of the slip to the BOTTOM.";
@@ -283,13 +296,37 @@ $("#lb").addEventListener("click",ev=>{if(ev.target.closest("[data-lb=close]"))$
 const WKEY="jh-win2";
 let win=[],winT=[],winB=[],wl=[],wonly=false,hw=false,wctl=null,rec=null;
 function parseWin(v){return [...new Set(norm(v).match(/(?<!\d)\d{2,3}(?!\d)/g)||[])]}
-const SIDE_BOTH=/ບົນລ່າງ|^ບລ$|บนล่าง/,SIDE_TOP=/^(?:ເລກ)?ບົນ$|^บน$/,SIDE_BOT=/^(?:ເລກ)?ລ່າງ$|^ล่าง$/,SIDE_ANY=/^ບໍ່ລະບຸ/;
+/* ບົນ/ບ = ເທິງ · ລ່າງ/ລ = ລຸ່ມ · ບົນລ່າງ/ບລ = ທັງສອງ · ບໍ່ຂຽນຫຍັງ = ເທິງ (ປົກກະຕິ)
+   ຕົວ ບ ຫຼື ລ ນັບສະເພາະຕອນຢູ່ດ່ຽວ (ບໍ່ແມ່ນສ່ວນໜຶ່ງຂອງຄຳ ເຊັ່ນ ກີບ, ລ້ານ) */
+const SIDE_ANY=/^ບໍ່ລະບຸ/;
+const MK=()=>/(ບົນ|บน|(?<![\u0E80-\u0EFF])ບ[\s.\-\/+&]*ລ(?![\u0E80-\u0EFF])|(?<![\u0E80-\u0EFF])ບ(?![\u0E80-\u0EFF]))|(ລ່າງ|ล่าง|(?<![\u0E80-\u0EFF])ລ(?![\u0E80-\u0EFF]))/g;
+function lineSide(t){
+  let tp=false,bt=false;
+  for(const m of t.matchAll(MK())){
+    if(m[1]){tp=true;if(m[1].length>1&&m[1].endsWith("ລ"))bt=true}else bt=true;
+  }
+  return tp&&bt?"both":tp?"top":bt?"bottom":null;
+}
 function hdrSide(t){
   if(/\d/.test(t))return null;
-  const k=t.replace(/[\s\-_/+&.,:;|()\[\]*]/g,"");
-  if(SIDE_BOTH.test(k))return "both";if(SIDE_TOP.test(k))return "top";if(SIDE_BOT.test(k))return "bottom";if(SIDE_ANY.test(k))return "any";return null;
+  const k=t.replace(/[\s\-_/+&.,:;|()\[\]*=]/g,"").replace(/^ເລກ/,"");
+  if(SIDE_ANY.test(k))return "any";
+  if(/^(ບົນ|ບ|บน)?(ລ່າງ|ລ|ล่าง)?$/.test(k)&&k)return lineSide(k==="ບລ"?"ບລ":t);
+  return null;
 }
-function inlineBoth(t){const k=t.replace(/[\s\-_/+&.,:;|()\[\]]/g,"");return /ບົນລ່າງ|บนล่าง/.test(k)||/(?<![\u0E80-\u0EFF])ບລ(?![\u0E80-\u0EFF])/.test(t)}
+/* ແຖວດຽວມີຫຼາຍຝັ່ງ ເຊັ່ນ "ບົນ07=5 ລ່າງ08=5" ຫຼື "07=5 ບ, 08=5 ລ" ໃຫ້ແຍກກ່ອນ */
+function splitSides(raw){
+  const t=norm(raw).trim();
+  if(t.startsWith("!"))return[raw];
+  const ms=[...t.matchAll(MK())];
+  if(ms.length>1&&ms[0].index===0){
+    const p=ms.map((m,i)=>t.slice(m.index,i+1<ms.length?ms[i+1].index:t.length));
+    if(p.every(x=>/(?<!\d)\d{2,3}(?!\d)/.test(x)))return p;
+  }
+  const c=t.split(/[,;]/);
+  if(c.length>1&&c.every(x=>/\d/.test(x)&&lineSide(x)))return c;
+  return[raw];
+}
 function sideHits(n,side){
   const t=winT.includes(n),b=n.length===2&&winB.includes(n);
   if(side==="top"||side==="any")return t?["ບົນ"]:[]; // no ບລ / ລ່າງ written = top only
@@ -300,16 +337,25 @@ function scanText(text){
   const hits=[];let unclear=0;
   const segs=[[]];text.split(/\r?\n/).forEach(l=>{if(l.trim().startsWith("---"))segs.push([]);else segs[segs.length-1].push(l)});
   segs.forEach(lines=>{
-    const segBoth=lines.some(l=>{const t=l.trim();return t&&!t.startsWith("#")&&!t.startsWith("!")&&(hdrSide(t)==="both"||(/\d/.test(t)&&inlineBoth(t)))});
-    let side=segBoth?"both":"any";
-    lines.forEach(raw=>{
-      const t=raw.trim();if(!t||t.startsWith("#"))return;
-      const hs=t.startsWith("!")?null:hdrSide(t);if(hs){side=hs;return}
-      const ls=(!t.startsWith("!")&&/\d/.test(t)&&inlineBoth(t))?"both":side;
-      const L=parseLine(raw);
-      if(L.st==="ok"){L.bets.forEach(b=>{const wh=sideHits(b.n,ls);if(wh.length)hits.push({n:b.n,a:b.a,sure:true,where:wh,side:ls})})}
-      else if(L.nums){L.nums.forEach(n=>{const wh=sideHits(n,ls);if(wh.length)hits.push({n,a:null,sure:true,where:wh,side:ls})})}
-      else if(L.st==="bad"){unclear++;(norm(t).match(/(?<!\d)\d{2,3}(?!\d)/g)||[]).forEach(n=>{const wh=sideHits(n,ls);if(wh.length)hits.push({n,a:null,sure:false,where:wh,side:ls})})}
+    const use=lines.map(l=>l.trim()).filter(t=>t&&!t.startsWith("#")&&!t.startsWith("!"));
+    let side=use.some(t=>splitSides(t).length===1&&lineSide(t)==="both")?"both":"any";
+    /* ຂຽນຄຳບອກຝັ່ງໄວ້ທ້າຍບິນ (ບໍ່ມີແຖວເລກຕໍ່) = ໃຊ້ກັບທັງບິນ */
+    if(side==="any"){
+      const marked=use.filter(t=>lineSide(t));
+      if(marked.length&&marked.length===1&&hdrSide(marked[0])&&!use.slice(use.indexOf(marked[0])+1).some(t=>/\d{2}/.test(norm(t))))side=hdrSide(marked[0]);
+    }
+    lines.forEach(line=>{
+      const t0=line.trim();if(!t0||t0.startsWith("#"))return;
+      const hs=t0.startsWith("!")?null:hdrSide(t0);if(hs){if(use.slice(use.indexOf(t0)+1).some(x=>/\d{2}/.test(norm(x))))side=hs;return}
+      splitSides(line).forEach(raw=>{
+        const t=raw.trim();
+        const ls=(!t.startsWith("!")&&/\d/.test(t)&&lineSide(t))||side;
+        const L=parseLine(raw);
+        const add=(n,a,sure)=>{const wh=sideHits(n,ls);if(wh.length)hits.push({n,a,sure,where:wh,side:ls})};
+        if(L.st==="ok")L.bets.forEach(b=>add(b.n,b.a,true));
+        else if(L.nums)L.nums.forEach(n=>add(n,null,true));
+        else if(L.st==="bad"){unclear++;(norm(t).match(/(?<!\d)\d{2,3}(?!\d)/g)||[]).forEach(n=>add(n,null,false))}
+      });
     });
   });
   return {hits,unclear};
@@ -335,7 +381,7 @@ function splitBills(t){
 }
 function sideLabel(t){
   let b=false,tp=false,bt=false;
-  t.split(/\r?\n/).forEach(l=>{const x=l.trim();if(!x||x.startsWith("#")||x.startsWith("!"))return;const h=hdrSide(x);if(h==="both"||(/\d/.test(x)&&inlineBoth(x)))b=true;else if(h==="top")tp=true;else if(h==="bottom")bt=true});
+  t.split(/\r?\n/).forEach(l=>{const x=l.trim();if(!x||x.startsWith("#")||x.startsWith("!"))return;const h=hdrSide(x)||(/\d/.test(x)?lineSide(x):null);if(h==="both")b=true;else if(h==="top")tp=true;else if(h==="bottom")bt=true});
   return b?"ບົນລ່າງ":(tp||bt)?"ບົນ/ລ່າງ ແຍກ":"ບົນ (ບໍ່ມີ ບລ)";
 }
 function renderT(){
@@ -390,7 +436,8 @@ function addW(list){
   renderW();wread();
 }
 async function wread(){
-  if(!sampleFn||wctl)return;
+  if(wctl)return;
+  if(!sampleFn){if(wl.length)wmsg("ໜ້ານີ້ອ່ານຮູບບໍ່ໄດ້","warn");return}
   const todo=wl.filter(x=>x.state==="wait"||x.state==="err");if(!todo.length)return;
   wctl=new AbortController();$("#wgo").disabled=true;$("#wstp").hidden=false;
   const opt={signal:wctl.signal,cache:false};let stop=false;
@@ -398,7 +445,7 @@ async function wread(){
     if(stop)return;
     x.state="busy";renderW();
     try{const m=await readOne(x.file,opt);x.text=m.text;x.flags=m.flags;x.state="done"}
-    catch(e){x.state="err";x.err=e&&e.code==="cancelled"?"ຢຸດແລ້ວ":(ERR[e&&e.code]||ERR.upstream_error);if(e&&(e.code==="cancelled"||e.code==="rate_limited"))stop=true}
+    catch(e){x.state="err";x.err=e&&e.code==="cancelled"?"ຢຸດແລ້ວ":(ERR[e&&e.code]||ERR.upstream_error);if(e&&(e.code==="cancelled"||e.code==="rate_limited"||["bad_pass","no_setup","no_network","not_found","jwt_on","no_ai_key","bad_ai_key","bad_model","no_pass"].includes(e.code)))stop=true}
     renderW();
   });
   wl.forEach(x=>{if(x.state==="busy")x.state="wait"});
@@ -453,14 +500,57 @@ function unitUi(){document.querySelectorAll("[data-u]").forEach(b=>b.setAttribut
 document.addEventListener("click",ev=>{const u=ev.target.closest("[data-u]");if(!u)return;set.unit=u.dataset.u;try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}unitUi();renderT()});
 unitUi();
 onWin();
-(async()=>{
+/* ---------- ตัวอ่านรูปผ่าน Supabase (ใช้เมื่อเปิดจาก GitHub) ---------- */
+const toB64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(blob)});
+async function callFn(body,signal){
+  if(!SUPABASE_URL||!SUPABASE_KEY)throw{code:"no_setup"};
+  let res;
   try{
-    const s=await claude.use("sample");if(!s)return;
-    const lim=await s.limits().catch(()=>null);if(!lim||!lim.images)return;
-    sampleFn=s;TIERS=lim.modelTiers||null;$("#wimgbox").hidden=false;
-    $("#wfi").accept=lim.images.mediaTypes.join(",");$("#wfi").addEventListener("change",e=>{addW(e.target.files);e.target.value=""});
-    document.addEventListener("paste",e=>{const f=e.clipboardData&&e.clipboardData.files;if(f&&f.length&&[...f].some(x=>/^image\//.test(x.type))){addW(f);e.preventDefault()}});
-  }catch(e){}
+    res=await fetch(SUPABASE_URL.replace(/\/+$/,"")+"/functions/v1/read-slip",{
+      method:"POST",signal,
+      headers:{"content-type":"application/json",apikey:SUPABASE_KEY,"x-app-passcode":encodeURIComponent($("#wpass").value.trim())},
+      body:JSON.stringify(body)});
+  }catch(e){throw{code:signal&&signal.aborted?"cancelled":"no_network"}}
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw{code:data.code&&ERR[data.code]?data.code:res.status===404?"not_found":res.status===401?"jwt_on":"upstream_error"};
+  return data;
+}
+const supaSample={
+  async json(prompt,o){
+    return (await callFn({prompt,image:await toB64(o.images),mediaType:o.images.type||"image/jpeg",tier:o.modelTier,effort:o.effort},o.signal)).result;
+  }
+};
+const IMG_TYPES=["image/jpeg","image/png","image/webp","image/gif"];
+function enableImages(fn,types){
+  sampleFn=fn;$("#wimgbox").hidden=false;
+  $("#wfi").accept=types.join(",");$("#wfi").addEventListener("change",e=>{addW(e.target.files);e.target.value=""});
+  document.addEventListener("paste",e=>{const f=e.clipboardData&&e.clipboardData.files;if(f&&f.length&&[...f].some(x=>/^image\//.test(x.type))){addW(f);e.preventDefault()}});
+}
+(async()=>{
+  if(window.claude){
+    try{
+      const s=await claude.use("sample");if(!s)return;
+      const lim=await s.limits().catch(()=>null);if(!lim||!lim.images)return;
+      TIERS=lim.modelTiers||null;enableImages(s,lim.images.mediaTypes);
+    }catch(e){}
+    return;
+  }
+  const get=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+  const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  SUPABASE_URL=SUPABASE_URL||get("jh-surl");SUPABASE_KEY=SUPABASE_KEY||get("jh-skey");
+  $("#wsurl").value=SUPABASE_URL;$("#wskey").value=SUPABASE_KEY;$("#wpass").value=get("jh-pass");
+  $("#wcfg").hidden=false;$("#wcfg").open=!SUPABASE_URL||!SUPABASE_KEY;$("#wpassbox").hidden=false;
+  $("#wsurl").addEventListener("input",()=>{SUPABASE_URL=$("#wsurl").value.trim();put("jh-surl",SUPABASE_URL)});
+  $("#wskey").addEventListener("input",()=>{SUPABASE_KEY=$("#wskey").value.trim();put("jh-skey",SUPABASE_KEY)});
+  $("#wpass").addEventListener("input",()=>put("jh-pass",$("#wpass").value.trim()));
+  $("#wtest").addEventListener("click",async()=>{
+    const n=$("#wcon"),show=(t,c)=>{n.hidden=false;n.className="note "+c;n.textContent=t};
+    show("ກຳລັງທົດສອບ …","");
+    try{const d=await callFn({ping:true});
+      if(d.ok)show("ເຊື່ອມຕໍ່ໄດ້ ແນບຮູບໄດ້ເລີຍ","ok");else show("ຟັງຊັນເປັນລຸ້ນເກົ່າ ໃຫ້ວາງໂຄ້ດ read-slip.ts ໃໝ່ ແລ້ວ Deploy","warn")}
+    catch(e){show(ERR[e.code]||ERR.upstream_error,"err")}
+  });
+  enableImages(supaSample,IMG_TYPES);
 })();
 </script>
 
